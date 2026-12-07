@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>笑返先好唔好？💙</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 圓體字型，令廣東話睇起上嚟更可愛柔和 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Noto Sans HK"', 'sans-serif'],
+                    },
+                    colors: {
+                        skysoft: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            300: '#7DD3FC',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                            700: '#0369A1',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3.5s ease-in-out infinite',
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'pulse-soft': 'pulseSoft 2s infinite',
+                        'wiggle': 'wiggle 0.5s ease-in-out infinite',
+                        'tear-drop': 'tearDrop 1.5s infinite ease-in',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.04)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        },
+                        tearDrop: {
+                            '0%': { transform: 'translateY(0) scale(0.8)', opacity: '0' },
+                            '30%': { opacity: '1' },
+                            '100%': { transform: 'translateY(28px) scale(1.1)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂背景漸層與細節動畫 */
+        body {
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 50%, #BAE6FD 100%);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* 玻璃擬態卡片效果 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px -15px rgba(2, 132, 199, 0.18), 
+                        0 0 20px rgba(186, 230, 253, 0.4);
+        }
+
+        /* 可愛果凍按鈕立體感 */
+        .btn-jelly-blue {
+            background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+            box-shadow: 0 6px 0 #0369A1, 0 12px 20px rgba(2, 132, 199, 0.3);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-jelly-blue:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0369A1, 0 6px 10px rgba(2, 132, 199, 0.25);
+        }
+
+        .btn-jelly-gray {
+            background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+            box-shadow: 0 4px 0 #CBD5E1, 0 8px 15px rgba(148, 163, 184, 0.2);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 飄浮背景雲朵 */
+        .bg-cloud {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.65;
+        }
+
+        /* 慶祝特效畫布 */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* 兌換券虛線邊框 */
+        .coupon-border {
+            background-image: radial-gradient(circle at 0 50%, transparent 10px, #F0F9FF 11px),
+                              radial-gradient(circle at 100% 50%, transparent 10px, #F0F9FF 11px);
+            background-size: 51% 100%;
+            background-position: left, right;
+            background-repeat: no-repeat;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 relative text-sky-900">
+
+    <!-- 慶祝粒子畫布 -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- 背景裝飾雲朵與愛心 -->
+    <div class="bg-cloud top-6 left-4 animate-float-slow">
+        <svg width="110" height="65" viewBox="0 0 110 65" fill="none">
+            <path d="M25 55H85C96.0457 55 105 46.0457 105 35C105 24.513 96.9301 15.9089 86.652 15.068C82.4173 6.16164 73.3292 0 62.8 0C49.6873 0 38.8031 9.57214 36.7589 22.1132C35.2226 21.3999 33.5082 21 31.7 21C24.686 21 19 26.686 19 33.7C19 34.1977 19.0286 34.6887 19.0844 35.1715C11.1586 36.494 5 43.3853 5 51.7C5 53.5225 6.47746 55 8.3 55H25Z" fill="white"/>
+        </svg>
+    </div>
+    <div class="bg-cloud bottom-10 right-4 animate-float" style="animation-delay: 1s;">
+        <svg width="130" height="75" viewBox="0 0 110 65" fill="none">
+            <path d="M25 55H85C96.0457 55 105 46.0457 105 35C105 24.513 96.9301 15.9089 86.652 15.068C82.4173 6.16164 73.3292 0 62.8 0C49.6873 0 38.8031 9.57214 36.7589 22.1132C35.2226 21.3999 33.5082 21 31.7 21C24.686 21 19 26.686 19 33.7C19 34.1977 19.0286 34.6887 19.0844 35.1715C11.1586 36.494 5 43.3853 5 51.7C5 53.5225 6.47746 55 8.3 55H25Z" fill="white"/>
+        </svg>
+    </div>
+    <div class="bg-cloud top-1/4 right-8 animate-float-slow" style="animation-delay: 2s;">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="#7DD3FC" opacity="0.6">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+    </div>
+    <div class="bg-cloud bottom-1/4 left-6 animate-float" style="animation-delay: 1.5s;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#38BDF8" opacity="0.45">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+    </div>
+
+    <!-- 主互動卡片容器 -->
+    <main id="main-card" class="glass-card relative z-10 w-full max-w-md rounded-3xl p-6 sm:p-8 text-center transition-all duration-500">
+        
+        <!-- 階段一：哄人開心互動畫面 -->
+        <div id="pleading-stage" class="flex flex-col items-center">
+            
+            <!-- 頂部小標籤 -->
+            <div class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-600 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold mb-4 shadow-sm border border-sky-200">
+                <span>☁️</span>
+                <span id="status-badge">專屬氹 小可愛 的小程式🍫</span>
+            </div>
+
+            <!-- 可愛動態雲朵小熊公仔 (SVG) -->
+            <div id="mascot-container" class="w-44 h-40 sm:w-48 sm:h-44 flex items-center justify-center mb-3 animate-float">
+                <svg id="mascot-svg" viewBox="0 0 220 190" class="w-full h-full drop-shadow-md">
+                    <!-- 柔和光暈背景 -->
+                    <circle cx="110" cy="100" r="72" fill="#E0F2FE" opacity="0.7"/>
+                    
+                    <!-- 雲朵小熊耳朵 -->
+                    <circle cx="62" cy="56" r="22" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="4"/>
+                    <circle cx="62" cy="56" r="11" fill="#E0F2FE"/>
+                    <circle cx="158" cy="56" r="22" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="4"/>
+                    <circle cx="158" cy="56" r="11" fill="#E0F2FE"/>
+
+                    <!-- 蓬鬆雲朵身體/頭部 -->
+                    <path d="M55 145 C32 145 22 125 30 105 C24 85 40 62 64 62 C78 44 102 40 110 40 C118 40 142 44 156 62 C180 62 196 85 190 105 C198 125 188 145 165 145 Z" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="4.5" stroke-linejoin="round"/>
+
+                    <!-- 腮紅 -->
+                    <ellipse cx="66" cy="112" rx="11" ry="6.5" fill="#FDA4AF" opacity="0.55"/>
+                    <ellipse cx="154" cy="112" rx="11" ry="6.5" fill="#FDA4AF" opacity="0.55"/>
+
+                    <!-- 表情組 1：預設委屈賣萌 (stage-0) -->
+                    <g id="face-default">
+                        <!-- 眉毛 (八字眉) -->
+                        <path d="M68 85 Q77 80 85 86" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <path d="M152 85 Q143 80 135 86" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <!-- 水汪汪大眼睛 -->
+                        <circle cx="78" cy="98" r="8.5" fill="#0C4A6E"/>
+                        <circle cx="75" cy="95" r="3" fill="#FFFFFF"/>
+                        <circle cx="81" cy="100" r="1.5" fill="#FFFFFF"/>
+
+                        <circle cx="142" cy="98" r="8.5" fill="#0C4A6E"/>
+                        <circle cx="139" cy="95" r="3" fill="#FFFFFF"/>
+                        <circle cx="145" cy="100" r="1.5" fill="#FFFFFF"/>
+                        <!-- 委屈波浪嘴 -->
+                        <path d="M98 117 Q104 112 110 117 Q116 122 122 117" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    </g>
+
+                    <!-- 表情組 2：眼淚汪汪求原諒 (stage-sad) -->
+                    <g id="face-sad" class="hidden">
+                        <!-- 更垂的眉毛 -->
+                        <path d="M66 86 Q76 78 86 88" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <path d="M154 86 Q144 78 134 88" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <!-- 委屈眯眼 -->
+                        <path d="M69 96 L85 101 L69 106" stroke="#0C4A6E" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <path d="M151 96 L135 101 L151 106" stroke="#0C4A6E" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <!-- 動畫眼淚 -->
+                        <path d="M66 108 Q61 118 66 123 Q71 118 66 108 Z" fill="#38BDF8" class="animate-tear-drop"/>
+                        <path d="M154 108 Q149 118 154 123 Q159 118 154 108 Z" fill="#38BDF8" class="animate-tear-drop" style="animation-delay: 0.7s;"/>
+                        <!-- 扁嘴哭哭 -->
+                        <path d="M97 121 Q110 110 123 121" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                    </g>
+
+                    <!-- 表情組 3：超開心笑哈哈 (stage-happy) -->
+                    <g id="face-happy" class="hidden">
+                        <!-- 開心弯弯眉 -->
+                        <path d="M68 83 Q78 76 88 83" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <path d="M132 83 Q142 76 152 83" stroke="#0369A1" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                        <!-- 笑成月牙眼 -->
+                        <path d="M68 99 Q78 88 88 99" stroke="#0C4A6E" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <path d="M132 99 Q142 88 152 99" stroke="#0C4A6E" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <!-- 大大燦爛笑容 -->
+                        <path d="M95 112 Q110 132 125 112 Z" fill="#FB7185" stroke="#0369A1" stroke-width="3" stroke-linejoin="round"/>
+                    </g>
+
+                    <!-- 雙手捧著淺藍色小愛心 -->
+                    <g id="floating-heart" class="animate-pulse-soft" style="transform-origin: 110px 145px;">
+                        <path d="M110 162 L95 148 C88 141 88 131 95 125 C101 120 107 123 110 128 C113 123 119 120 125 125 C132 131 132 141 125 148 L110 162 Z" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2.5"/>
+                    </g>
+                    <!-- 小手手 -->
+                    <circle cx="88" cy="144" r="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="3.5"/>
+                    <circle cx="132" cy="144" r="10" fill="#FFFFFF" stroke="#7DD3FC" stroke-width="3.5"/>
+                </svg>
+            </div>
+
+            <!-- 主標題與廣東話溫柔文字 -->
+            <h1 id="main-title" class="text-2xl sm:text-3xl font-black text-sky-900 tracking-tight mb-2 leading-snug">
+                笑返好唔好？🥺
+            </h1>
+            <p id="sub-message" class="text-sky-700 text-sm sm:text-base font-medium leading-relaxed mb-7 px-2 min-h-[3rem] flex items-center justify-center">
+                你知唔知道你笑嘅時候係好QQ架^^～俾個機會我氹返你笑啦💙
+            </p>
+
+            <!-- 按鈕互動區域 -->
+            <div id="buttons-wrapper" class="w-full flex flex-col sm:flex-row items-center justify-center gap-4 relative min-h-[110px]">
+                <!-- 「笑返啦」主按鈕 -->
+                <button id="yes-btn" onclick="handleSmileClick()" 
+                    class="btn-jelly-blue text-white font-bold rounded-2xl px-7 py-3.5 text-lg sm:text-xl cursor-pointer flex items-center justify-center gap-2 z-20 select-none">
+                    <span>好啦笑返啦</span>
+                    <span>😊💙</span>
+                </button>
+
+                <!-- 「未笑到住 / 唔笑」逃跑按鈕 -->
+                <button id="no-btn" onclick="handleAngryClick()" 
+                    class="btn-jelly-gray text-slate-600 font-bold rounded-2xl px-5 py-3 text-sm sm:text-base cursor-pointer flex items-center justify-center gap-1.5 z-30 select-none whitespace-nowrap">
+                    <span id="no-btn-text">未笑到住😖</span>
+                </button>
+            </div>
+
+            <!-- 底部小提示 -->
+            <p id="hint-text" class="text-xs text-sky-500/80 mt-5 font-medium">
+                ✨ 溫馨提示：笑一笑就可以改變世界
+            </p>
+        </div>
+
+        <!-- 階段二：成功哄笑後的超甜慶祝畫面 -->
+        <div id="celebration-stage" class="hidden flex-col items-center animate-fade-in">
+            <div class="inline-flex items-center gap-1.5 bg-sky-500 text-white px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-3 shadow-sm">
+                <span>🎉</span>
+                <span>任務成功！晴天返嚟啦yeahhhhhh！</span>
+            </div>
+
+            <!-- 開心滿分雲朵公仔 (SVG) -->
+            <div class="w-40 h-36 flex items-center justify-center mb-2 animate-bounce">
+                <svg viewBox="0 0 220 190" class="w-full h-full drop-shadow-md">
+                    <circle cx="110" cy="100" r="76" fill="#BAE6FD" opacity="0.6"/>
+                    <circle cx="62" cy="56" r="22" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4"/>
+                    <circle cx="158" cy="56" r="22" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4"/>
+                    <path d="M55 145 C32 145 22 125 30 105 C24 85 40 62 64 62 C78 44 102 40 110 40 C118 40 142 44 156 62 C180 62 196 85 190 105 C198 125 188 145 165 145 Z" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4.5"/>
+                    <!-- 腮紅 -->
+                    <ellipse cx="64" cy="110" rx="12" ry="7" fill="#FDA4AF" opacity="0.75"/>
+                    <ellipse cx="156" cy="110" rx="12" ry="7" fill="#FDA4AF" opacity="0.75"/>
+                    <!-- 星星眼 / 弯弯笑眼 -->
+                    <path d="M68 96 Q78 84 88 96" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                    <path d="M132 96 Q142 84 152 96" stroke="#0284C7" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                    <!-- 大大笑容 -->
+                    <path d="M93 110 Q110 134 127 110 Z" fill="#FB7185" stroke="#0284C7" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- 頭頂愛心 -->
+                    <path d="M110 32 L100 22 C95 17 95 10 100 6 C104 3 108 5 110 8 C112 5 116 3 120 6 C125 10 125 17 120 22 L110 32 Z" fill="#38BDF8"/>
+                </svg>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black text-sky-900 mb-2">
+            終於見到你笑啦Miss Tam！💙✨
+            </h2>
+            
+            <p class="text-sky-700 text-sm sm:text-base font-medium leading-relaxed mb-5 px-2">
+                有冇人知你笑得咁可愛架kekekek
+                嘩，好曬😎世界即刻變返晴朗!就係有咁誇張<br>
+                係我唔好.以後唔咁容易扭計，氹返你開心～ 🥰
+            </p>
+
+            <!-- 專屬甜蜜兌換券 -->
+            <div class="w-full bg-sky-50 border-2 border-dashed border-sky-300 rounded-2xl p-4 mb-5 relative overflow-hidden">
+                <div class="text-xs font-bold text-sky-500 uppercase tracking-wider mb-1">VIP 專屬特權券</div>
+                <div class="text-lg font-black text-sky-900 mb-1">🫂 無限次抱抱 ＋ 終身童星闊條麵🍜</div>
+                <p class="text-xs text-sky-600 mb-3">憑此畫面隨時向豬豬兌換，永久有效！</p>
+                
+                <button id="redeem-btn" onclick="redeemCoupon()" 
+                    class="w-full py-2.5 px-4 bg-sky-500 hover:bg-sky-600 active:scale-95 text-white font-bold rounded-xl text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>💌 立即領取抱抱券</span>
+                </button>
+            </div>
+
+            <!-- 底部小功能列 -->
+            <div class="flex items-center justify-center gap-3 w-full">
+                <button onclick="triggerConfettiBurst()" 
+                    class="flex-1 py-2.5 px-3 bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold rounded-xl text-xs sm:text-sm transition-colors cursor-pointer">
+                    ✨ 放多啲愛心
+                </button>
+                <button onclick="resetExperience()" 
+                    class="flex-1 py-2.5 px-3 bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 font-bold rounded-xl text-xs sm:text-sm transition-colors cursor-pointer">
+                    🔄 再玩一次
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 自訂柔和提示框 (取代 alert) -->
+    <div id="toast-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-950/30 backdrop-blur-xs transition-opacity">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-2 border-sky-200 transform scale-95 transition-transform" id="toast-box">
+            <div class="text-4xl mb-2">🫂💙</div>
+            <h3 class="text-xl font-black text-sky-900 mb-1">兌換成功！</h3>
+            <p class="text-sm text-sky-700 font-medium mb-4 leading-relaxed">
+                已成功鎖定「超級大抱抱 + 任揀甜品/按摩卷」一次！快啲 Cap 圖 send 畀我兌現啦～^^
+            </p>
+            <button onclick="closeToast()" class="w-full btn-jelly-blue text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer">
+                好呀，收貨！🥰
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 狀態與廣東話求饒語錄庫
+        // ==========================================
+        let noClickCount = 0;
+        let yesScale = 1;
+        let noScale = 1;
+
+        // 每次撳「唔笑」時，按鈕會變換嘅求饒字眼
+        const noButtonPhrases = [
+            "唔好禁呢個啦🥺",
+            "畀次機會嘛～🥺",
+            "一係我孭住你跑1k🏃🏻‍♀️‍➡️",
+            "想食咩都買俾你🍫 ",
+            "真係唔笑？我喊㗎喇🥺",
+            "笑返一秒都好呀✨",
+            "你笑嘅時候係最QQ 🥰",
+            "撳隔離個藍色掣啦 👉",
+            "唔准再撳呢度喇 🙈",
+            "投降喇，笑返啦 🏳️💙"
+        ];
+
+        // 隨點擊次數變化嘅主標題與副標題
+        const pleadingStages = [
+            {
+                title: "今日見唔到你笑？好唔習慣🥺",
+                sub: "👉🏼👈🏼"
+            },
+            {
+                title: "阿...舊雲都陪我喊喇 😢",
+                sub: "你唔笑，個天都變陰天喇！錫返你額頭🤍好唔好？"
+            },
+            {
+                title: "俾個面笑返啦～ 💙",
+                sub: "隔離個「笑返啦」掣越變越大，佢都好想你撳佢呀！"
+            },
+            {
+                title: "我出絕招喇！✨",
+                sub: "只要你笑返，今日你想點都聽你話！好唔好呀？🥰"
+            }
+        ];
+
+        // DOM 元素參照
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const noBtnText = document.getElementById('no-btn-text');
+        const mainTitle = document.getElementById('main-title');
+        const subMessage = document.getElementById('sub-message');
+        const faceDefault = document.getElementById('face-default');
+        const faceSad = document.getElementById('face-sad');
+        const mascotContainer = document.getElementById('mascot-container');
+        const pleadingStage = document.getElementById('pleading-stage');
+        const celebrationStage = document.getElementById('celebration-stage');
+
+        // ==========================================
+        // 2. 互動邏輯：點擊「未笑到住 / 唔笑」
+        // ==========================================
+        function handleAngryClick() {
+            noClickCount++;
+
+            // 1. 切換角色表情去「眼淚汪汪」並輕微搖晃
+            faceDefault.classList.add('hidden');
+            faceSad.classList.remove('hidden');
+            mascotContainer.classList.remove('animate-float');
+            mascotContainer.classList.add('animate-wiggle');
+            setTimeout(() => {
+                mascotContainer.classList.remove('animate-wiggle');
+                mascotContainer.classList.add('animate-float');
+            }, 600);
+
+            // 2. 更新求饒按鈕文字
+            const phraseIndex = (noClickCount - 1) % noButtonPhrases.length;
+            noBtnText.textContent = noButtonPhrases[phraseIndex];
+
+            // 3. 更新卡片主標題與溫柔文字
+            const stageIndex = Math.min(noClickCount - 1, pleadingStages.length - 1);
+            mainTitle.textContent = pleadingStages[stageIndex].title;
+            subMessage.textContent = pleadingStages[stageIndex].sub;
+
+            // 4. 放大「笑返啦 😊」按鈕，吸引點擊（設定上限避免遮住成個畫面）
+            yesScale = Math.min(yesScale + 0.16, 1.85);
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // 5. 縮小並隨機移動「未笑到住」按鈕（確保完全留喺螢幕安全範圍內）
+            noScale = Math.max(noScale - 0.04, 0.78);
+            moveNoButtonSafely();
+        }
+
+        // 計算安全隨機位置，避免按鈕跑出手機或桌面螢幕邊界
+        function moveNoButtonSafely() {
+            // 轉為 fixed 定位以便喺整個可視畫面內俏皮跳動
+            noBtn.style.position = 'fixed';
+            
+            const padding = 24; // 距離螢幕邊緣安全距離
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            // 取得按鈕實際尺寸
+            const rect = noBtn.getBoundingClientRect();
+            const btnWidth = rect.width || 130;
+            const btnHeight = rect.height || 48;
+
+            const maxX = Math.max(padding, viewportWidth - btnWidth - padding);
+            const maxY = Math.max(padding, viewportHeight - btnHeight - padding);
+
+            // 產生隨機座標，並盡量避開正中央「笑返啦」按鈕區域
+            let randomX, randomY;
+            let attempts = 0;
+            const yesRect = yesBtn.getBoundingClientRect();
+
+            do {
+                randomX = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+                randomY = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+                attempts++;
+            } while (
+                attempts < 15 &&
+                randomX < yesRect.right + 15 &&
+                randomX + btnWidth > yesRect.left - 15 &&
+                randomY < yesRect.bottom + 15 &&
+                randomY + btnHeight > yesRect.top - 15
+            );
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            noBtn.style.transform = `scale(${noScale}) rotate(${(Math.random() * 12 - 6).toFixed(1)}deg)`;
+        }
+
+        // 視窗縮放時確保逃跑按鈕唔會走位出界
+        window.addEventListener('resize', () => {
+            if (noBtn.style.position === 'fixed' && !pleadingStage.classList.contains('hidden')) {
+                moveNoButtonSafely();
+            }
+            resizeCanvas();
+        });
+
+        // ==========================================
+        // 3. 互動邏輯：成功點擊「好啦，笑返啦 😊」
+        // ==========================================
+        function handleSmileClick() {
+            // 隱藏逃跑按鈕（如果佢變咗 fixed）
+            noBtn.style.display = 'none';
+            
+            // 切換至慶祝畫面
+            pleadingStage.classList.add('hidden');
+            celebrationStage.classList.remove('hidden');
+            celebrationStage.classList.add('flex');
+
+            // 觸發滿屏淺藍色愛心與彩帶慶祝動畫
+            startCelebrationParticles();
+        }
+
+        // 兌換抱抱券提示框控制
+        function redeemCoupon() {
+            const modal = document.getElementById('toast-modal');
+            const box = document.getElementById('toast-box');
+            const redeemBtn = document.getElementById('redeem-btn');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }, 10);
+
+            redeemBtn.innerHTML = '<span>✅ 已領取抱抱券 💙</span>';
+            redeemBtn.classList.remove('bg-sky-500', 'hover:bg-sky-600');
+            redeemBtn.classList.add('bg-emerald-500');
+            triggerConfettiBurst();
+        }
+
+        function closeToast() {
+            const modal = document.getElementById('toast-modal');
+            const box = document.getElementById('toast-box');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 150);
+        }
+
+        // 重設體驗（再玩一次）
+        function resetExperience() {
+            noClickCount = 0;
+            yesScale = 1;
+            noScale = 1;
+
+            // 還原按鈕樣式與位置
+            yesBtn.style.transform = 'scale(1)';
+            noBtn.style.display = 'flex';
+            noBtn.style.position = 'static';
+            noBtn.style.transform = 'scale(1) rotate(0deg)';
+            noBtnText.textContent = '未笑到住😖';
+
+            // 還原文字與角色表情
+            mainTitle.textContent = '唔好嬲啦，笑返個先好唔好？🥺';
+            subMessage.textContent = '你笑起上嚟係全宇宙最靚㗎嘛～ 畀個機會我氹返你笑啦 💙';
+            faceSad.classList.add('hidden');
+            faceDefault.classList.remove('hidden');
+
+            // 還原兌換券按鈕
+            const redeemBtn = document.getElementById('redeem-btn');
+            redeemBtn.innerHTML = '<span>💌 立即領取抱抱券</span>';
+            redeemBtn.classList.add('bg-sky-500', 'hover:bg-sky-600');
+            redeemBtn.classList.remove('bg-emerald-500');
+
+            // 切換畫面返去第一階段
+            celebrationStage.classList.add('hidden');
+            celebrationStage.classList.remove('flex');
+            pleadingStage.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 4. 滿屏淺藍色愛心、星星與氣球粒子特效
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+
+        const palette = ['#38BDF8', '#0EA5E9', '#7DD3FC', '#BAE6FD', '#0284C7', '#F472B6', '#FBBF24', '#FFFFFF'];
+
+        class Particle {
+            constructor(burstMode = false) {
+                this.reset(burstMode);
+            }
+
+            reset(burstMode = false) {
+                this.x = burstMode ? canvas.width / 2 + (Math.random() - 0.5) * 120 : Math.random() * canvas.width;
+                this.y = burstMode ? canvas.height / 2 : -20 - Math.random() * 100;
+                this.size = Math.random() * 10 + 8;
+                this.color = palette[Math.floor(Math.random() * palette.length)];
+                this.type = Math.random() > 0.35 ? 'heart' : (Math.random() > 0.5 ? 'star' : 'circle');
+                
+                if (burstMode) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 8 + 3;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed - 3;
+                } else {
+                    this.vx = (Math.random() - 0.5) * 2.2;
+                    this.vy = Math.random() * 2.5 + 1.5;
+                }
+                
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 4;
+                this.opacity = 1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.04; // 輕微重力
+                this.vx *= 0.99; // 空氣阻力
+                this.rotation += this.rotationSpeed;
+
+                if (this.y > canvas.height + 30) {
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+
+                if (this.type === 'heart') {
+                    const s = this.size * 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s / 2);
+                    ctx.bezierCurveTo(-s, -s / 2, -s * 1.5, s / 3, 0, s * 1.4);
+                    ctx.bezierCurveTo(s * 1.5, s / 3, s, -s / 2, 0, s / 2);
+                    ctx.fill();
+                } else if (this.type === 'star') {
+                    this.drawStar(0, 0, 5, this.size * 0.6, this.size * 0.25);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size * 0.4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            }
+
+            drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+                let rot = (Math.PI / 2) * 3;
+                let x = cx;
+                let y = cy;
+                const step = Math.PI / spikes;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    x = cx + Math.cos(rot) * outerRadius;
+                    y = cy + Math.sin(rot) * outerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+
+                    x = cx + Math.cos(rot) * innerRadius;
+                    y = cy + Math.sin(rot) * innerRadius;
+                    ctx.lineTo(x, y);
+                    rot += step;
+                }
+                ctx.lineTo(cx, cy - outerRadius);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function startCelebrationParticles() {
+            particles = [];
+            for (let i = 0; i < 65; i++) {
+                particles.push(new Particle(true));
+            }
+            if (!animationFrameId) {
+                animateParticles();
+            }
+        }
+
+        function triggerConfettiBurst() {
+            for (let i = 0; i < 35; i++) {
+                particles.push(new Particle(true));
+            }
+            if (particles.length > 140) {
+                particles.splice(0, particles.length - 140);
+            }
+            if (!animationFrameId) {
+                animateParticles();
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animationFrameId = requestAnimationFrame(animateParticles);
+        }
+    </script>
+</body>
+</html>
